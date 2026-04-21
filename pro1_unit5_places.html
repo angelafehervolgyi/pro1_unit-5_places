@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Town Places - Matching Exercise</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .instructions {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .main-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .descriptions-section,
+        .words-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .descriptions-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .place-card {
+            border: 3px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            background: #f9f9f9;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .place-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .description-text {
+            font-size: 1.05em;
+            line-height: 1.6;
+            color: #333;
+            text-align: center;
+        }
+
+        .drop-zone {
+            min-height: 45px;
+            border: 2px dashed #999;
+            border-radius: 8px;
+            padding: 10px;
+            background: #fafafa;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .drop-zone.drag-over {
+            border-color: #667eea;
+            background: #e8eeff;
+            border-style: solid;
+        }
+
+        .drop-zone.filled {
+            background: #e8f5e9;
+            border-color: #4caf50;
+            color: #2e7d32;
+            border-style: solid;
+        }
+
+        .words-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .word-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: grab;
+            user-select: none;
+            font-size: 1em;
+            font-weight: bold;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+            border: 2px solid transparent;
+        }
+
+        .word-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.5);
+        }
+
+        .word-item:active {
+            cursor: grabbing;
+        }
+
+        .word-item.dragging {
+            opacity: 0.5;
+        }
+
+        .word-item.used {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .buttons-section {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-check {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-check:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-reset {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #da190b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.3);
+        }
+
+        .results {
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .results.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .results.partial {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        @media (max-width: 768px) {
+            .main-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .word-item {
+                font-size: 0.9em;
+                padding: 10px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏙️ Town Places - Matching Exercise</h1>
+        <p class="instructions">Drag the words from the right and drop them under the correct descriptions on the left</p>
+
+        <div class="buttons-section">
+            <button class="btn-check" onclick="checkAnswers()">✓ Check Answers</button>
+            <button class="btn-reset" onclick="resetExercise()">↻ Reset</button>
+        </div>
+
+        <div class="main-wrapper">
+            <!-- Descriptions Section -->
+            <div class="descriptions-section">
+                <div class="section-title">Descriptions</div>
+                <div class="descriptions-grid" id="descriptionsGrid"></div>
+            </div>
+
+            <!-- Words Section -->
+            <div class="words-section">
+                <div class="section-title">Words to Match</div>
+                <div class="words-list" id="wordsList"></div>
+            </div>
+        </div>
+
+        <div class="results" id="results"></div>
+    </div>
+
+    <script>
+        // Place data with descriptions and names
+        const allPlaces = [
+            { 
+                number: 1, 
+                name: 'a station',
+                description: 'A place where trains stop. You can buy a ticket and travel to different cities.'
+            },
+            { 
+                number: 2, 
+                name: 'a theatre',
+                description: 'A place where actors perform plays and shows on a big stage. People sit and watch.'
+            },
+            { 
+                number: 3, 
+                name: 'a hospital',
+                description: 'A place where doctors and nurses help sick people get better.'
+            },
+            { 
+                number: 4, 
+                name: 'a church',
+                description: 'A place where people go to pray and have religious ceremonies.'
+            },
+            { 
+                number: 5, 
+                name: 'a hotel',
+                description: 'A place where visitors can sleep and stay when they travel to a new city.'
+            },
+            { 
+                number: 6, 
+                name: 'a bank',
+                description: 'A place where people keep their money safe and can borrow money.'
+            },
+            { 
+                number: 7, 
+                name: 'a cinema',
+                description: 'A place where you can sit and watch movies on a big screen with your friends.'
+            },
+            { 
+                number: 8, 
+                name: 'a sports centre',
+                description: 'A place where people play sports like basketball, football, and badminton.'
+            },
+            { 
+                number: 9, 
+                name: 'a swimming pool',
+                description: 'A place with water where you can swim and play on hot days.'
+            },
+            { 
+                number: 10, 
+                name: 'a café',
+                description: 'A place where you can sit with friends, drink coffee, and eat snacks.'
+            }
+        ];
+
+        let places = [];
+        let matches = {}; // Store matched pairs
+        let draggedWord = null;
+
+        // Shuffle function
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // Initialize the exercise
+        function initExercise() {
+            // Shuffle the places
+            places = shuffleArray(allPlaces);
+            createDescriptionsGrid();
+            createWordsList();
+        }
+
+        // Create descriptions grid with drop zones
+        function createDescriptionsGrid() {
+            const grid = document.getElementById('descriptionsGrid');
+            grid.innerHTML = '';
+
+            places.forEach(place => {
+                const cardContainer = document.createElement('div');
+                cardContainer.style.display = 'flex';
+                cardContainer.style.flexDirection = 'column';
+
+                const card = document.createElement('div');
+                card.className = 'place-card';
+                card.innerHTML = `<div class="description-text">${place.description}</div>`;
+
+                const dropZone = document.createElement('div');
+                dropZone.className = 'drop-zone';
+                dropZone.id = `drop-${place.number}`;
+                dropZone.textContent = 'Drop here';
+                dropZone.ondrop = (e) => handleDrop(e, place.number);
+                dropZone.ondragover = handleDragOver;
+                dropZone.ondragleave = handleDragLeave;
+
+                cardContainer.appendChild(card);
+                cardContainer.appendChild(dropZone);
+                grid.appendChild(cardContainer);
+            });
+        }
+
+        // Create words list
+        function createWordsList() {
+            const list = document.getElementById('wordsList');
+            list.innerHTML = '';
+
+            // Shuffle words too
+            const shuffledWords = shuffleArray(places);
+
+            shuffledWords.forEach(place => {
+                const wordItem = document.createElement('div');
+                wordItem.className = 'word-item';
+                wordItem.textContent = place.name;
+                wordItem.draggable = true;
+                wordItem.id = `word-${place.number}`;
+                wordItem.dataset.number = place.number;
+
+                wordItem.addEventListener('dragstart', handleDragStart);
+                wordItem.addEventListener('dragend', handleDragEnd);
+
+                list.appendChild(wordItem);
+            });
+        }
+
+        // Handle drag start
+        function handleDragStart(e) {
+            draggedWord = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        // Handle drag end
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+            draggedWord = null;
+        }
+
+        // Handle drag over
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            e.currentTarget.classList.add('drag-over');
+        }
+
+        // Handle drag leave
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+
+        // Handle drop
+        function handleDrop(e, placeNumber) {
+            e.preventDefault();
+            const dropZone = e.currentTarget;
+            dropZone.classList.remove('drag-over');
+
+            if (draggedWord && draggedWord.dataset.number == placeNumber) {
+                // Correct match
+                dropZone.innerHTML = `✓ ${draggedWord.textContent}`;
+                dropZone.classList.add('filled');
+                
+                // Mark word as used
+                draggedWord.classList.add('used');
+                draggedWord.draggable = false;
+                
+                // Store the match
+                matches[placeNumber] = draggedWord.textContent;
+            } else if (draggedWord) {
+                // Wrong match - show error
+                dropZone.style.background = '#ffebee';
+                dropZone.style.borderColor = '#f44336';
+                setTimeout(() => {
+                    dropZone.style.background = '#fafafa';
+                    dropZone.style.borderColor = '#999';
+                }, 1500);
+            }
+
+            draggedWord = null;
+        }
+
+        // Check answers
+        function checkAnswers() {
+            const correctMatches = Object.keys(matches).length;
+            const totalPlaces = places.length;
+            const resultsDiv = document.getElementById('results');
+
+            if (correctMatches === totalPlaces) {
+                resultsDiv.className = 'results success show';
+                resultsDiv.textContent = `🎉 Perfect! You matched all ${totalPlaces} places correctly!`;
+            } else if (correctMatches > 0) {
+                const percentage = Math.round((correctMatches / totalPlaces) * 100);
+                resultsDiv.className = 'results partial show';
+                resultsDiv.textContent = `Good job! You matched ${correctMatches}/${totalPlaces} places (${percentage}%)`;
+            } else {
+                resultsDiv.className = 'results partial show';
+                resultsDiv.textContent = 'Try matching some words to descriptions first!';
+            }
+        }
+
+        // Reset exercise
+        function resetExercise() {
+            matches = {};
+            document.getElementById('results').className = 'results';
+            document.getElementById('results').textContent = '';
+            initExercise();
+        }
+
+        // Initialize on load
+        window.addEventListener('load', initExercise);
+    </script>
+</body>
+</html>
